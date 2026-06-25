@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Learn-to-Unlock</string>
+    <string name="accessibility_service_description">Used to detect when other apps are launched so that Learn-to-Unlock can block them when screen time has expired.</string>
+</resources>

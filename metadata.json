@@ -1,0 +1,6 @@
+{
+  "name": "Learn-to-Unlock",
+  "description": "Parental control app that uses educational challenges to unlock screen time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
