@@ -128,20 +128,29 @@ suspend fun generateQuiz(topic: String, age: Int, numQuestions: Int): String? = 
             [
               {
                 "question": "What is 5 + 7?",
+                "type": "MULTIPLE_CHOICE",
                 "options": ["10", "11", "12", "13"],
                 "correctAnswer": "12"
               },
               {
                 "question": "Which planet is known as the Red Planet?",
+                "type": "MULTIPLE_CHOICE",
                 "options": ["Earth", "Mars", "Jupiter", "Saturn"],
                 "correctAnswer": "Mars"
+              },
+              {
+                "question": "What is the capital of France?",
+                "type": "TEXT_INPUT",
+                "options": [],
+                "correctAnswer": "Paris"
               }
             ]
          """.trimIndent()
     }
     
-    val prompt = "Generate $numQuestions multiple-choice educational questions for a $age year old child on the topic of $topic. " +
-        "Return the result strictly as a JSON array where each object has 'question' (string), 'options' (array of 4 strings), and 'correctAnswer' (string, matching one option exactly)."
+    val prompt = "Generate $numQuestions educational questions for a $age year old child on the topic of $topic. " +
+        "Include a mix of MULTIPLE_CHOICE and TEXT_INPUT questions. " +
+        "Return the result strictly as a JSON array where each object has 'question' (string), 'type' (string, either 'MULTIPLE_CHOICE' or 'TEXT_INPUT'), 'options' (array of strings, exactly 4 for MULTIPLE_CHOICE, empty array for TEXT_INPUT), and 'correctAnswer' (string, matching one option exactly if MULTIPLE_CHOICE)."
         
     val request = GenerateContentRequest(
         contents = listOf(Content(parts = listOf(Part(text = prompt)))),

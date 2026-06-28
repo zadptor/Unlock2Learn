@@ -43,6 +43,8 @@ fun ParentDashboardScreen(
     }
     
     val isServiceEnabled = remember { isAccessibilityEnabled() }
+    
+    val hasOverlayPermission = remember { com.example.service.OverlayPermissionHelper.hasOverlayPermission(context) }
 
     Scaffold(
         topBar = {
@@ -107,6 +109,30 @@ fun ParentDashboardScreen(
                 }
             }
             
+            if (!hasOverlayPermission) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Icon(Icons.Default.Settings, contentDescription = "Lock", tint = MaterialTheme.colorScheme.error)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Overlay Permission Required", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("The Time-Up Lock Screen feature requires permission to draw over other apps.", style = MaterialTheme.typography.bodyMedium)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        Button(onClick = {
+                            context.startActivity(com.example.service.OverlayPermissionHelper.getPermissionIntent(context))
+                        }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
+                            Text("Enable Overlay Permission")
+                        }
+                    }
+                }
+            }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)

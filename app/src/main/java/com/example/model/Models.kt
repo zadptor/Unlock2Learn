@@ -1,9 +1,14 @@
 package com.example.model
 
+enum class QuestionType {
+    MULTIPLE_CHOICE, TEXT_INPUT
+}
+
 data class Question(
     val question: String,
     val options: List<String>,
-    val correctAnswer: String
+    val correctAnswer: String,
+    val type: QuestionType = QuestionType.MULTIPLE_CHOICE
 )
 
 data class ChildProfile(

@@ -144,39 +144,59 @@ fun QuizScreen(
                 
                 Spacer(modifier = Modifier.height(24.dp))
                 
-                currentQ.options.forEach { option ->
-                    val isSelected = selectedAnswer == option
-                    val isCorrect = option == currentQ.correctAnswer
-                    
-                    val backgroundColor = when {
-                        !answerChecked && isSelected -> MaterialTheme.colorScheme.primaryContainer
-                        answerChecked && isCorrect -> Color(0xFF4CAF50).copy(alpha = 0.2f)
-                        answerChecked && isSelected && !isCorrect -> MaterialTheme.colorScheme.errorContainer
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    }
-                    
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .selectable(
-                                selected = isSelected,
-                                onClick = { if (!answerChecked) selectedAnswer = option }
-                            ),
-                        colors = CardDefaults.cardColors(containerColor = backgroundColor),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                if (currentQ.type == com.example.model.QuestionType.MULTIPLE_CHOICE) {
+                    currentQ.options.forEach { option ->
+                        val isSelected = selectedAnswer == option
+                        val isCorrect = option == currentQ.correctAnswer
+                        
+                        val backgroundColor = when {
+                            !answerChecked && isSelected -> MaterialTheme.colorScheme.primaryContainer
+                            answerChecked && isCorrect -> Color(0xFF4CAF50).copy(alpha = 0.2f)
+                            answerChecked && isSelected && !isCorrect -> MaterialTheme.colorScheme.errorContainer
+                            else -> MaterialTheme.colorScheme.surfaceVariant
+                        }
+                        
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .selectable(
+                                    selected = isSelected,
+                                    onClick = { if (!answerChecked) selectedAnswer = option }
+                                ),
+                            colors = CardDefaults.cardColors(containerColor = backgroundColor),
+                            shape = MaterialTheme.shapes.medium
                         ) {
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = { if (!answerChecked) selectedAnswer = option },
-                                enabled = !answerChecked
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = option, style = MaterialTheme.typography.bodyLarge)
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { if (!answerChecked) selectedAnswer = option },
+                                    enabled = !answerChecked
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(text = option, style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedTextField(
+                        value = selectedAnswer ?: "",
+                        onValueChange = { if (!answerChecked) selectedAnswer = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Your Answer") },
+                        enabled = !answerChecked,
+                        singleLine = true,
+                        isError = answerChecked && !selectedAnswer.equals(currentQ.correctAnswer, ignoreCase = true)
+                    )
+                    if (answerChecked) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        if (selectedAnswer.equals(currentQ.correctAnswer, ignoreCase = true)) {
+                            Text("Correct!", color = Color(0xFF4CAF50), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text("Incorrect. The correct answer is: ${currentQ.correctAnswer}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -187,14 +207,14 @@ fun QuizScreen(
                     Button(
                         onClick = { answerChecked = true },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
-                        enabled = selectedAnswer != null
+                        enabled = !selectedAnswer.isNullOrBlank()
                     ) {
                         Text("Check Answer")
                     }
                 } else {
                     Button(
                         onClick = {
-                            if (selectedAnswer == currentQ.correctAnswer) score++
+                            if (selectedAnswer.equals(currentQ.correctAnswer, ignoreCase = true)) score++
                             if (currentQuestionIndex < questions.size - 1) {
                                 currentQuestionIndex++
                                 selectedAnswer = null

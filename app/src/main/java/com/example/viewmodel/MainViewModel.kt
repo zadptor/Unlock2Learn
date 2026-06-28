@@ -100,10 +100,20 @@ class MainViewModel : ViewModel() {
         _childProfile.value = _childProfile.value.copy(
             remainingScreenTimeMinutes = newTime
         )
-        context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putInt("remaining_time", newTime)
-            .apply()
+        val prefs = context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+        prefs.edit().putInt("remaining_time", newTime).apply()
+        
+        if (newTime <= 0 && prefs.getBoolean("lock_enabled", false)) {
+            if (!com.example.service.LockStateManager.isLocked.value) {
+                com.example.service.LockStateManager.setLocked(true)
+                val intent = android.content.Intent(context, com.example.service.LockOverlayService::class.java)
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            }
+        }
     }
 
     fun completeQuizAndReward(context: android.content.Context) {
@@ -164,13 +174,16 @@ class MainViewModel : ViewModel() {
                     for (i in 0 until jsonArray.length()) {
                         val obj = jsonArray.getJSONObject(i)
                         val q = obj.getString("question")
+                        val typeStr = if (obj.has("type")) obj.getString("type") else "MULTIPLE_CHOICE"
+                        val type = if (typeStr == "TEXT_INPUT") com.example.model.QuestionType.TEXT_INPUT else com.example.model.QuestionType.MULTIPLE_CHOICE
+                        
                         val optArray = obj.getJSONArray("options")
                         val opts = mutableListOf<String>()
                         for (j in 0 until optArray.length()) {
                             opts.add(optArray.getString(j))
                         }
                         val a = obj.getString("correctAnswer")
-                        parsedQuestions.add(Question(q, opts, a))
+                        parsedQuestions.add(Question(q, opts, a, type))
                     }
                 } catch (e: JSONException) {
                     e.printStackTrace()
@@ -179,8 +192,8 @@ class MainViewModel : ViewModel() {
             
             // Fallback if parsing failed or response is null
             if (parsedQuestions.isEmpty()) {
-                parsedQuestions.add(Question("What is 2 + 2?", listOf("3", "4", "5", "6"), "4"))
-                parsedQuestions.add(Question("What color is the sky?", listOf("Blue", "Green", "Red", "Yellow"), "Blue"))
+                parsedQuestions.add(Question("What is 2 + 2?", listOf("3", "4", "5", "6"), "4", com.example.model.QuestionType.MULTIPLE_CHOICE))
+                parsedQuestions.add(Question("What color is the sky?", listOf(), "Blue", com.example.model.QuestionType.TEXT_INPUT))
             }
             
             _quizQuestions.value = parsedQuestions.take(config.questionsPerQuiz)
